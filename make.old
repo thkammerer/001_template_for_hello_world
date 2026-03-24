@@ -1,0 +1,65 @@
+# COMPILER
+CCP = g++                  # C++ compiler  
+CFLAGS = -Wall -Wextra -g # Warnings and debug info  
+LDFLAGS =                 # Linker flags (e.g., -lm for math library)  
+
+# GOOGLE TEST DIRECTORIES
+GTEST_DIR = /usr/local
+GTEST_LIB = $(GTEST_DIR)/lib/libgtest.a
+GTEST_INCLUDE = -I$(GTEST_DIR)/include
+
+# Directories  
+INCLUDE_DIR = include	  # Project-wide headers  
+SRC_DIR = src	          # Root source directory  
+TEST_DIR = test			  # Test code
+BUILD_DIR = build   	  # Object files  
+BIN_DIR = bin         	  # Executable output  
+SRC_TARGET = $(BIN_DIR)/hello 	# Name of the final executable  
+TEST_TARGET = $(BIN_DIR)/test_hello 	# Name of the final executable  
+
+# Component subdirectories (Part1, Part2, Part3)  
+PART_DIRS = $(SRC_DIR)/main $(SRC_DIR)/hello
+
+INCLUDES = -I$(INCLUDE_DIR) \
+	-I$(SRC_DIR)/main \
+	-I$(SRC_DIR)/hello   
+
+# Find all .cpp files in SRC_DIR
+SOURCES := $(shell find $(SRC_DIR) $(PART_DIRS) -name '*.cpp')
+
+# Find all .cpp files in TEST_DIR
+TESTS := $(shell find $(TEST_DIR) -name '*.cpp')
+
+# Replace "src/" with "build/" and ".cpp" with ".o" 
+SRC_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp, $(BUILD_DIR)/%.o, $(SOURCES))  
+TEST_OBJECTS := $(patsubst $(TEST_DIR)/%.cpp, $(BUILD_DIR)/%.o, $(SOURCES))  
+
+$(SRC_TARGET): $(SRC_OBJECTS)  
+	@mkdir -p $(BIN_DIR) 	# Create bin/ if it doesn't exist  
+	$(CCP) $(SRC_OBJECTS) $(LDFLAGS) -o $(SRC_TARGET)  
+	@echo "Built target: $@"  
+
+$(TEST_TARGET): $(TEST_OBJECTS)  
+	@mkdir -p $(BIN_DIR)	 # Create bin/ if it doesn't exist  
+	$(CCP) $(TEST_OBJECTS) $(LDFLAGS) -o $(TEST_TARGET)  
+	@echo "Built target: $@"  
+
+
+.PHONY:	all src test clean  
+
+# Default target: build the executable  
+all:
+	src test
+
+src: 
+	$(SRC_TARGET) 
+
+test:
+	$(TEST_TARGET) 
+
+# Clean build artifacts  
+clean:  
+	@rm -rf $(BUILD_DIR) $(BIN_DIR)  
+	@echo "Cleaned build and bin directories"  
+
+
